@@ -1,0 +1,98 @@
+# ============================================================
+# configs/default.yaml
+# Central configuration for the Visium HD cell segmentation
+# pipeline. Edit this file to adapt to your dataset.
+# ============================================================
+
+# ------------------------------------------------------------
+# DATA
+# ------------------------------------------------------------
+data:
+  # Root directory containing one sub-folder per sample
+  # Each sub-folder must contain:
+  #   binned_outputs/square_002um/
+  #   spatial/<SAMPLE>.tiff
+  #   spatial/  (SpaceRanger outputs)
+  data_dir: "data/raw"
+
+  # Output directories
+  output_dir: "results"
+  figures_dir: "results/figures"
+  stardist_dir: "results/stardist"
+
+  # Single sample for exploration (Notebooks 01 & 02)
+  single_sample_id: SAMPLE_01
+
+  # All samples for the full pipeline (Notebooks 03 & 04)
+  sample_ids:
+    - SAMPLE_01
+    - SAMPLE_02
+    # Add more samples here
+
+# ------------------------------------------------------------
+# QC PARAMETERS
+# ------------------------------------------------------------
+qc:
+  # Tissue mask (remove off-tissue / white-space bins)
+  remove_off_tissue: true
+  white_thresh: null          # null → Otsu auto-thresholding
+  hole_area: 5000             # px² holes to fill in tissue mask
+  obj_min_size: 100           # px² minimum object size in mask
+
+  # Per-bin filters (Notebooks 01 & 03 — 2 µm bin level, very lenient)
+  min_counts: 1               # minimum UMI counts per bin
+  min_genes: 1                # minimum genes per bin
+  max_pct_mito: null          # null → skip; set e.g. 20 to filter MT-high bins
+
+  # Per-cell filters (Notebooks 02 & 04 — pseudo-cell level, slightly stricter)
+  min_counts_cells: 10
+  min_genes_cells: 5
+  max_pct_mito_cells: 20
+
+# ------------------------------------------------------------
+# BIN2CELL PARAMETERS
+# ------------------------------------------------------------
+bin2cell:
+  mpp: 0.3                    # microns per pixel for H&E rescaling
+                              # 0.3 µm ≈ high resolution; 2.0 µm ≈ low resolution
+
+  # H&E StarDist segmentation
+  he_prob_thresh: 0.01        # low threshold → more nuclei detected
+
+  # GEX StarDist segmentation
+  gex_prob_thresh: 0.5
+  gex_nms_thresh: 0.5
+  gex_sigma: 5                # Gaussian smoothing for GEX image
+
+  # Label expansion (nucleus → whole cell)
+  max_bin_distance: 2         # 2 bins × 2 µm = ~4 µm expansion radius
+
+# ------------------------------------------------------------
+# CLUSTERING PARAMETERS
+# ------------------------------------------------------------
+clustering:
+  # Normalisation
+  target_sum: 10000           # counts per cell after normalisation
+  n_top_genes: 4000           # number of highly variable genes
+
+  # PCA
+  n_comps: 50                 # total PCs to compute
+  n_pcs: 15                   # PCs used for kNN graph
+
+  # Batch correction
+  batch_correction: true
+  batch_key: "sample"         # obs column defining batches
+
+  # kNN graph
+  n_neighbors: 50
+
+  # Leiden resolutions to sweep
+  resolutions:
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 0.6
+
+  random_state: 0

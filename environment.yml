@@ -1,0 +1,30 @@
+name: visium-hd
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10
+  - pip
+
+  - pip:
+    - scanpy>=1.10
+    - bin2cell>=0.3
+    - squidpy>=1.4
+    - spatialdata>=0.1
+    - spatialdata-io>=0.1
+    - spatialdata-plot>=0.1
+    - harmonypy>=0.0.9
+    - stardist>=0.8
+    - csbdeep>=0.7
+    - tifffile>=2023.1
+    - geopandas>=0.14
+    - shapely>=2.0
+    - scikit-image>=0.21
+    - scipy>=1.11
+    - numpy>=1.24
+    - pandas>=2.0
+    - matplotlib>=3.7
+    - pyyaml>=6.0
+    - jupyter
+    - ipykernel
